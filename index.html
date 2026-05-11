@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Budget Planner</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; display: flex; justify-content: center; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        input, button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        button { background: #28a745; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .stats { background: #e9ecef; padding: 15px; border-radius: 8px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Budget Planner</h2>
+    <div id="setup-section">
+        <input type="number" id="totalAmount" placeholder="Total Taka">
+        <input type="number" id="fixedExpenses" placeholder="Fixed Expenses">
+        <input type="date" id="endDate">
+        <button onclick="startCycle()">Start</button>
+    </div>
+    <div id="tracking-section" style="display:none;">
+        <div class="stats">
+            <p>Balance: <span id="displayBalance">0</span></p>
+            <p>Daily Budget: <span id="displayDaily">0</span></p>
+        </div>
+        <input type="number" id="spentToday" placeholder="Spend today">
+        <button onclick="updateDaily()">Add Expense</button>
+    </div>
+</div>
+<script>
+    let state = { balance: 0, initialDaily: 0, endDate: null };
+    function startCycle() {
+        let total = parseFloat(document.getElementById('totalAmount').value);
+        let fixed = parseFloat(document.getElementById('fixedExpenses').value) || 0;
+        state.endDate = new Date(document.getElementById('endDate').value);
+        state.balance = total - fixed;
+        let days = Math.ceil((state.endDate - new Date()) / (1000*60*60*24));
+        state.initialDaily = state.balance / days;
+        document.getElementById('setup-section').style.display = 'none';
+        document.getElementById('tracking-section').style.display = 'block';
+        updateUI();
+    }
+    function updateDaily() {
+        state.balance -= parseFloat(document.getElementById('spentToday').value);
+        updateUI();
+    }
+    function updateUI() {
+        let days = Math.ceil((state.endDate - new Date()) / (1000*60*60*24)) || 1;
+        document.getElementById('displayBalance').innerText = state.balance.toFixed(2);
+        document.getElementById('displayDaily').innerText = (state.balance / days).toFixed(2);
+    }
+</script>
+</body>
+</html>
